@@ -30,94 +30,141 @@ public class Elevator
     private ArrayList<Integer> stops;
     private String lastAction;
 
-    public Elevator(int id, int startFloor)
+    public Elevator(int id, int startFloor) // instance variables done
     {
-        // TODO: initialize every instance variable.
-        //       Start IDLE, doors closed, no stops, lastAction "WAIT".
+        this.id = id;
+        currentFloor = startFloor;
+        direction = IDLE;
+        doorsOpen = false;
+        doorTimer = 0;
+        stops = new ArrayList<Integer>();
+        lastAction = "WAIT";
     }
 
-    // ---- Simple getters (finish these first: the Controller needs them!) ----
+    // getters done
 
-    public int getId()
+    public int getId() // done
     {
-        // TODO
-        return 0;
+        return id;
     }
 
-    public int getCurrentFloor()
+    public int getCurrentFloor() // done
     {
-        // TODO
-        return 0;
+        return currentFloor;
     }
 
-    /** @return UP, DOWN or IDLE */
-    public int getDirection()
+    /** @return UP, DOWN or IDLE */ 
+    public int getDirection() // done
     {
-        // TODO
-        return IDLE;
+        return direction;
     }
 
-    public boolean areDoorsOpen()
+    public boolean areDoorsOpen() //done
     {
-        // TODO
-        return false;
+        return doorsOpen;
     }
 
-    /** @return the action from the most recent step() */
-    public String getLastAction()
+    public String getLastAction() // done
     {
-        // TODO
-        return "WAIT";
+        return lastAction;
     }
 
-    /** @return true if the stop list is empty AND the doors are closed */
-    public boolean isIdle()
+    public boolean isIdle() //done
     {
-        // TODO
-        return true;
+        return stops.isEmpty() && !doorsOpen;
     }
 
-    /** Add a floor to the stop list, unless it is already there. */
-    public void addStop(int floor)
+    public void addStop(int floor) //done
     {
-        // TODO
+        if (!stops.contains(floor))
+        {
+            stops.add(floor);
+        }
     }
 
-    /** @return true if floor is already on the stop list */
-    public boolean hasStop(int floor)
+    public boolean hasStop(int floor) //done
     {
-        // TODO
-        return false;
+        return stops.contains(floor);
     }
 
-    /** @return a COPY of the stop list (so nobody else can change ours) */
-    public ArrayList<Integer> getStops()
+    public ArrayList<Integer> getStops() //done
     {
-        // TODO
-        return new ArrayList<Integer>();
+        return new ArrayList<Integer>(stops);
     }
 
-    // ---- The main event ----
+    // main stuff going on here going below
 
-    /**
-     * Advance one tick and return the action taken. Check these in order:
-     *  1. Doors open?  If doorTimer > 0, count it down and "WAIT";
-     *                  otherwise close the doors: "CLOSE".
-     *  2. Current floor is on the stop list?  Remove it, open the doors,
-     *                  set doorTimer = DOOR_WAIT_TICKS: "OPEN".
-     *  3. No stops at all?  direction = IDLE: "WAIT".
-     *  4. Otherwise pick a direction and move one floor ("UP" or "DOWN"):
-     *       - going UP but no stops above   -> switch to DOWN
-     *       - going DOWN but no stops below -> switch to UP
-     *       - IDLE -> UP if any stop is above, otherwise DOWN
-     * Always store the action in lastAction before returning it.
-     *
-     * Watch out: stops.remove(3) removes the item at INDEX 3.
-     *            stops.remove(Integer.valueOf(3)) removes the VALUE 3.
-     */
     public String step()
     {
-        // TODO
-        return "WAIT";
+        // first, checking if doors are open
+      if (doorsOpen) {
+        if (doorTimer > 0) { 
+          doorTimer--; // waiting, down 1 tick
+          lastAction = "WAIT";
+        } else {
+          doorsOpen = false; // timer reached 0, close doors
+          lastAction = "CLOSE";
+        }
+
+        //second, standing on a floor that is in the stop list
+      } else if (stops.contains(currentFloor)) {
+        stops.remove(Integer.valueOf(currentFloor)); //remove the stop from the list
+        doorsOpen = true;
+        doorTimer = DOOR_WAIT_TICKS; // how many ticks to wait before closing the doors
+        lastAction = "OPEN";
+
+        //third, no stops at all
+      } else if (stops.isEmpty()) {
+        direction = IDLE;
+        lastAction = "WAIT";
+
+        //fourth, pick a direction and move one floor
+      } else {
+        // pick a direction and move one floor
+        if (direction == UP) {
+          if (!hasStopAbove()) { // no stops above, switch to down
+            direction = DOWN;
+          }
+        } else if (direction == DOWN) {
+          if (!hasStopBelow()) { // no stops below, switch to up
+            direction = UP;
+          }
+        } else { // IDLE  
+          if (hasStopAbove()) { // if any stop is above, go up
+            direction = UP;
+          } else {
+            direction = DOWN;
+          }
+        }
+ // move one floor in the chosen direction
+        if (direction == UP) {
+          currentFloor++;
+          lastAction = "UP"; // move up one floor
+        } else if (direction == DOWN) {
+          currentFloor--;
+          lastAction = "DOWN"; // move down one floor
+        }
+      }
+      return lastAction; // return the action taken
+    }
+
+
+// helper methods, private only elevator can use them
+    private boolean hasStopAbove() {
+      for (int stop : stops) {
+        if (stop > currentFloor) {
+          return true; // found a stop above
+        }
+      }
+      return false; // no stops above
+    }
+
+    private boolean hasStopBelow() {
+      for (int stop : stops) {
+        if (stop < currentFloor) {
+          return true; // found a stop below
+        }
+      }
+      return false; // no stops below
     }
 }
